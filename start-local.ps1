@@ -15,8 +15,8 @@ function Test-LocalPort([int]$Port) {
 
 foreach ($dir in @($backendDir, $frontendDir)) {
     if (!(Test-Path (Join-Path $dir 'node_modules'))) { throw 'Instala las dependencias con setup-windows.ps1 primero.' }
-    if (!(Test-Path (Join-Path $dir '.env'))) { throw "Falta configurar $dir/.env." }
 }
+if (!(Test-Path (Join-Path $backendDir '.env'))) { throw 'Falta configurar backend/.env.' }
 
 Push-Location $backendDir
 try {
@@ -27,7 +27,7 @@ try {
         $previousBaseUrl = $env:APP_BASE_URL
         try {
             $env:APP_BASE_URL = "http://${lanAddress}:4000"
-            Start-Process -FilePath $nodeExe -ArgumentList 'server.js' -WorkingDirectory $backendDir -WindowStyle Hidden -RedirectStandardOutput (Join-Path $backendDir '.api.stdout.log') -RedirectStandardError (Join-Path $backendDir '.api.stderr.log') | Out-Null
+            Start-Process -FilePath $nodeExe -ArgumentList 'scripts/dev-server.js' -WorkingDirectory $backendDir -WindowStyle Hidden -RedirectStandardOutput (Join-Path $backendDir '.api.stdout.log') -RedirectStandardError (Join-Path $backendDir '.api.stderr.log') | Out-Null
         } finally { $env:APP_BASE_URL = $previousBaseUrl }
         for ($attempt = 0; $attempt -lt 30 -and !(Test-LocalPort 4000); $attempt++) { Start-Sleep -Seconds 1 }
         if (!(Test-LocalPort 4000)) { throw 'La API no inicio. Revisa backend/.api.stderr.log.' }

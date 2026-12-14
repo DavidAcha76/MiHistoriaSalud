@@ -4,7 +4,7 @@ La pestaña **IA** de la navegación reúne la revisión de registros, el chat d
 
 ## Activar el proveedor
 
-En `backend/.env` para desarrollo o `backend/.env.production` para preparar el despliegue, completa únicamente la clave:
+Configura la clave en `backend/.env`.
 
 ```dotenv
 DEEPSEEK_API_KEY=tu_clave_de_deepseek
@@ -15,7 +15,7 @@ AI_MOCK_MODE=false
 
 Reinicia el proceso del backend después de guardar. No pongas la clave en el frontend ni en variables `EXPO_PUBLIC_*`. Los archivos `.env` están excluidos de Git.
 
-El empaquetador copia `.env.production` como `.env` del paquete. **Una actualización normal conserva el `.env` existente del hosting**: si la API ya está publicada, actualiza también su `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` y `AI_MOCK_MODE` en el servidor y reinicia el sitio. Editar solo el archivo local no actualiza el entorno remoto. Se debe publicar tanto el backend como la web para usar la nueva sección.
+El empaquetador incluye una copia de `backend/.env`. Cuando la API ya está publicada, actualiza `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` y `AI_MOCK_MODE` también en el `.env` del servidor y reinicia el sitio. Se debe publicar tanto el backend como la web para usar la nueva sección.
 
 El modelo predeterminado se ajustó a `deepseek-flash`, con pensamiento desactivado, según la [guía oficial de DeepSeek](https://api-docs.deepseek.com/) y su [contrato de Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/), consultados el 18 de septiembre de 2026. Se puede cambiar mediante `DEEPSEEK_MODEL`. La clave debe ser válida y disponer de saldo en el proveedor.
 
@@ -56,10 +56,10 @@ La clave está configurada en los dos archivos locales de entorno, con `AI_MOCK_
 Desde `backend`, comprueba la configuración que se incluirá en la publicación:
 
 ```powershell
-npm.cmd run ai:check -- --production
+npm.cmd run ai:check
 ```
 
-En el servidor, donde se utiliza `.env`, ejecuta `npm run ai:check` sin `--production`. La comprobación consulta autenticación, modelo y saldo; no genera texto, consulta historias médicas ni consume cuotas de usuarios. No imprime la clave ni el importe del saldo. Un resultado `ok: false` termina con código 1. Un resultado correcto verifica esos requisitos, pero no sustituye una solicitud manual de chat o análisis.
+En el servidor puedes ejecutar el mismo diagnóstico con `npm run ai:check`. La comprobación consulta autenticación, modelo y saldo; no genera texto, consulta historias médicas ni consume cuotas de usuarios. No imprime la clave ni el importe del saldo. Un resultado `ok: false` termina con código 1. Un resultado correcto verifica esos requisitos, pero no sustituye una solicitud manual de chat o análisis.
 
 El diagnóstico con la configuración local de producción confirmó `model.available: true` y `balance.available: false` (`AI_PROVIDER_BALANCE`). La comprobación HTTPS pública desde este entorno no pudo validar los certificados presentados por una inspección Fortinet; por ello no se confirmó la versión ni el `.env` del proceso publicado. Esto no demuestra un fallo del certificado original del hosting. No se cambió ni desactivó la validación TLS de la aplicación.
 

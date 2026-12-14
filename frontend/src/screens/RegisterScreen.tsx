@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
-import { AppTitle, Card, Field, FormError, IconBadge, PrimaryButton, Screen } from '../components/ui';
+import { AuthScreen } from '../components/AuthScreen';
+import { Field, FormError, IconBadge, PrimaryButton } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { PasswordRules } from '../components/PasswordRules';
 import { colors } from '../theme/colors';
 
 export function RegisterScreen() {
   const { register } = useAuth();
+  const emailInput = useRef<TextInput>(null);
+  const passwordInput = useRef<TextInput>(null);
+  const confirmationInput = useRef<TextInput>(null);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,29 +44,22 @@ export function RegisterScreen() {
     }
   }
 
-  return <Screen form>
-    <View style={styles.container}>
-      <AppTitle eyebrow="Empieza en un minuto" title="Crea tu cuenta" subtitle="Completa estos datos. Prepararemos tu perfil para que puedas empezar." />
-      <Card style={styles.card}>
-        <Field label="Nombre completo" icon="account-outline" autoComplete="name" textContentType="name" value={fullName} onChangeText={(value) => { setFullName(value); setError(''); }} placeholder="Como aparece en tus documentos" />
-        <Field label="Correo electrónico" icon="email-outline" autoComplete="email" autoCorrect={false} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={(value) => { setEmail(value); setError(''); }} placeholder="nombre@correo.com" />
-        <Field label="Contraseña" icon="lock-outline" accessibilityHint="Usa al menos 8 caracteres, una mayúscula, una minúscula y un número." autoComplete="new-password" textContentType="newPassword" secureTextEntry value={password} onChangeText={(value) => { setPassword(value); setError(''); }} placeholder="Crea una contraseña" />
-        <Field label="Repite tu contraseña" icon="lock-check-outline" autoComplete="new-password" textContentType="newPassword" secureTextEntry value={confirmPassword} onChangeText={(value) => { setConfirmPassword(value); setError(''); }} placeholder="Escribe la contraseña nuevamente" />
-        <PasswordRules password={password} confirmPassword={confirmPassword} />
-        <FormError message={error} />
-        <PrimaryButton title="Crear cuenta" icon="account-check-outline" onPress={submit} loading={loading} />
-      </Card>
-      <View style={styles.note}>
-        <IconBadge icon="account-multiple-plus-outline" tone="accent" size={44} />
-        <Text style={styles.noteText}>Podrás añadir perfiles de familiares más adelante y elegir siempre qué información compartir.</Text>
-      </View>
-    </View>
-  </Screen>;
+  return <AuthScreen title="Crea tu cuenta" subtitle="Completa tus datos para crear tu perfil de salud."
+    footer={<View style={styles.note}>
+      <IconBadge icon="account-multiple-plus-outline" tone="accent" size={40} />
+      <Text style={styles.noteText}>Después podrás añadir perfiles de familiares y elegir qué compartir.</Text>
+    </View>}>
+    <Field label="Nombre completo" editable={!loading} returnKeyType="next" onSubmitEditing={() => emailInput.current?.focus()} icon="account-outline" autoComplete="name" textContentType="name" value={fullName} onChangeText={(value) => { setFullName(value); setError(''); }} placeholder="Como aparece en tus documentos" />
+    <Field label="Correo electrónico" ref={emailInput} editable={!loading} returnKeyType="next" onSubmitEditing={() => passwordInput.current?.focus()} icon="email-outline" autoComplete="email" autoCorrect={false} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={(value) => { setEmail(value); setError(''); }} placeholder="nombre@correo.com" />
+    <Field label="Contraseña" ref={passwordInput} editable={!loading} returnKeyType="next" onSubmitEditing={() => confirmationInput.current?.focus()} icon="lock-outline" accessibilityHint="Usa al menos 8 caracteres, una mayúscula, una minúscula y un número." autoComplete="new-password" textContentType="newPassword" secureTextEntry value={password} onChangeText={(value) => { setPassword(value); setError(''); }} placeholder="Crea una contraseña" />
+    <Field label="Repite tu contraseña" ref={confirmationInput} editable={!loading} icon="lock-check-outline" returnKeyType="go" onSubmitEditing={submit} autoComplete="new-password" textContentType="newPassword" secureTextEntry value={confirmPassword} onChangeText={(value) => { setConfirmPassword(value); setError(''); }} placeholder="Repite tu contraseña" />
+    <PasswordRules password={password} confirmPassword={confirmPassword} />
+    <FormError message={error} />
+    <PrimaryButton title="Crear cuenta" icon="account-check-outline" onPress={submit} loading={loading} />
+  </AuthScreen>;
 }
 
 const styles = StyleSheet.create({
-  container: { width: '100%', maxWidth: 580, alignSelf: 'center' },
-  card: { padding: 22, borderRadius: 26 },
   note: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: 4 },
   noteText: { flex: 1, color: colors.muted, fontSize: 16, lineHeight: 25 }
 });

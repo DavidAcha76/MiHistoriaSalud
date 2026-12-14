@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from './Motion';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { IconBadge, PrimaryButton, SecondaryButton } from './ui';
 import { useLayout } from '../hooks/useLayout';
 import { colors, fonts, shadows } from '../theme/colors';
@@ -8,7 +9,7 @@ import { shadow } from '../theme/effects';
 export function ConfirmationDialog({ visible, title, message, confirmTitle, onConfirm, onCancel }: { visible: boolean; title: string; message: string; confirmTitle: string; onConfirm: () => void; onCancel: () => void }) {
   const { width, largeText } = useLayout();
   const sideBySide = width >= 600 && !largeText;
-  return <Modal visible={visible} transparent animationType="none" onRequestClose={onCancel}>
+  return <AppModal visible={visible} onRequestClose={onCancel}>
     <View style={styles.overlay}>
       <View accessibilityViewIsModal style={styles.dialog}>
         <ScrollView>
@@ -22,7 +23,7 @@ export function ConfirmationDialog({ visible, title, message, confirmTitle, onCo
         </ScrollView>
       </View>
     </View>
-  </Modal>;
+  </AppModal>;
 }
 
 const styles = StyleSheet.create({

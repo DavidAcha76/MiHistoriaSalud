@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from './Motion';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { EmptyState, FormError, IconBadge, LoadingState, type PressState } from './ui';
@@ -20,7 +21,7 @@ export function DocumentPickerModal({ visible, profileId, eventId, onClose, onSe
       .catch(() => { if (active) { setDocuments([]); setError('No pudimos cargar los documentos.'); } });
     return () => { active = false; };
   }, [visible, profileId, eventId]);
-  return <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+  return <AppModal visible={visible} onRequestClose={onClose}>
     <View style={styles.overlay}>
       <Pressable accessibilityRole="button" accessibilityLabel="Cerrar selector de documentos" style={StyleSheet.absoluteFill} onPress={onClose} />
       <View accessibilityViewIsModal style={styles.sheet}>
@@ -42,7 +43,7 @@ export function DocumentPickerModal({ visible, profileId, eventId, onClose, onSe
         </ScrollView>
       </View>
     </View>
-  </Modal>;
+  </AppModal>;
 }
 
 const styles = StyleSheet.create({

@@ -4,16 +4,25 @@ import { AppText as Text } from '../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { apiRequest } from '../api/client';
-import { AppTitle, Card, EmptyState, FormError, IconBadge, LoadingState, MenuGrid, MenuTile, PrimaryButton, Screen, SecondaryButton, SectionTitle, type PressState } from '../components/ui';
+import { AppTitle, Card, EmptyState, FormError, IconBadge, Grid, LoadingState, PrimaryButton, Screen, SecondaryButton, SectionTitle, type PressState } from '../components/ui';
 import { ProfileSelector } from '../components/ProfileSelector';
 import { useProfiles } from '../context/ProfileContext';
 import { useAuth } from '../context/AuthContext';
 import type { HealthEvent, PagedEvents } from '../types/domain';
 import { colors, fonts, shadows } from '../theme/colors';
 import { shadow } from '../theme/effects';
+import { HealthIllustration } from '../components/HealthIllustration';
+import { Enter } from '../components/Motion';
 import { BrandLogo } from '../components/BrandLogo';
 import { useLayout } from '../hooks/useLayout';
 import { eventIcon, eventTone, eventTypeLabel, readableDate, todayLabel } from '../utils/presentation';
+
+const shortcuts = [
+  { icon: 'pill', tone: 'primary', label: 'Mis medicamentos', short: 'Medicamentos', hint: 'Horarios y tomas', route: 'Medicinas' },
+  { icon: 'clipboard-text-outline', tone: 'accent', label: 'Mi historial', short: 'Mi historial', hint: 'Registros por fecha', route: 'Historial' },
+  { icon: 'file-document-outline', tone: 'ai', label: 'Mis documentos', short: 'Documentos', hint: 'Recetas y exámenes', route: 'Documents' },
+  { icon: 'stethoscope', tone: 'warning', label: 'Preparar mi consulta', short: 'Mi consulta', hint: 'Resumen para el médico', route: 'Summary' }
+] as const;
 
 export function HomeScreen({ navigation }: any) {
   const { selectedProfile, loading: profilesLoading, canEdit } = useProfiles();
@@ -34,25 +43,45 @@ export function HomeScreen({ navigation }: any) {
     return () => { active = false; };
   }, [selectedProfile?.id, reload]));
 
-  const split = !largeText && contentWidth >= 900;
+  const split = !largeText && contentWidth >= 860;
+  const showArt = !largeText && contentWidth >= 320;
   const notices = <Pressable accessibilityRole="button" accessibilityLabel="Ver avisos y recordatorios" onPress={() => navigation.navigate('Notifications')} style={(state) => [styles.notice, (state as PressState).hovered && styles.noticeHovered]}><MaterialCommunityIcons name="bell-outline" size={22} color={colors.primary} /><Text style={styles.noticeText}>Avisos</Text></Pressable>;
 
-  const hero = <Card tone="hero" style={styles.hero}>
-    <View aria-hidden style={styles.heroArt}><MaterialCommunityIcons name="heart-pulse" size={180} color="rgba(121, 221, 202, 0.09)" /></View>
-    <View style={styles.welcomeHeading}><IconBadge icon="heart-pulse" size={48} /><Text accessibilityRole="header" style={styles.welcomeTitle}>Lleva tu salud al día</Text></View>
-    <Text style={styles.welcomeText}>Guarda una molestia, una consulta o un resultado para recordarlo después.</Text>
-    <View style={twoColumns ? styles.heroActionWide : undefined}><PrimaryButton title="+ Añadir un registro de salud" onPress={() => navigation.navigate('EventForm')} disabled={!selectedProfile || !canEdit} /></View>
+  const hero = <Card tone="hero" style={[styles.hero, twoColumns && styles.heroWide]}>
+    <View style={styles.heroRow}>
+      <View style={styles.heroCopy}>
+        <Text accessibilityRole="header" style={[styles.welcomeTitle, twoColumns && styles.welcomeWide]}>Tu salud al día</Text>
+        <Text style={styles.welcomeText}>Guarda una consulta, un síntoma o un resultado.</Text>
+      </View>
+      {showArt && !twoColumns ? <HealthIllustration name="heart" width={88} /> : null}
+    </View>
+    <View style={twoColumns ? styles.heroActionWide : undefined}>
+      <PrimaryButton title="+ Añadir un registro de salud" onPress={() => navigation.navigate('EventForm')} disabled={!selectedProfile || !canEdit} />
+    </View>
     {!canEdit ? <Text style={styles.readOnly}>Tu permiso sobre este perfil es solo de consulta.</Text> : null}
+    {twoColumns ? <View aria-hidden style={styles.heroArt}>
+      <View style={styles.outerRing} /><View style={styles.innerRing} />
+      <Enter delay={90}><HealthIllustration name="heart" width={208} /></Enter>
+    </View> : null}
   </Card>;
 
   const quickActions = <>
-    <SectionTitle>Lo que necesitas, en un toque</SectionTitle>
-    <MenuGrid columns={split ? 1 : 2}>
-      <MenuTile icon="pill" label="Mis medicamentos" hint="Ver horarios y marcar las tomas" onPress={() => navigation.navigate('Medicinas')} />
-      <MenuTile icon="clipboard-text-outline" label="Mi historial" hint="Encontrar mis registros de salud" onPress={() => navigation.navigate('Historial')} tone="accent" />
-      <MenuTile icon="file-document-outline" label="Mis documentos" hint="Guardar y abrir recetas o exámenes" onPress={() => navigation.navigate('Documents')} tone="accent" />
-      <MenuTile icon="stethoscope" label="Preparar mi consulta" hint="Ver un resumen para mi médico" onPress={() => navigation.navigate('Summary')} />
-    </MenuGrid>
+    <SectionTitle>Accesos rápidos</SectionTitle>
+    <Grid gap={12} columns={largeText || contentWidth < 310 ? 1 : 2}>
+      {shortcuts.map(({ icon, tone, label, short, hint, route }) => (
+        <Pressable key={route} accessibilityRole="button" accessibilityLabel={`${label}. ${hint}`}
+          onPress={() => navigation.navigate(route)}
+          style={(state) => [styles.shortcut, twoColumns && styles.shortcutWide,
+            (state as PressState).hovered && styles.shortcutHover, state.pressed && styles.shortcutPressed]}>
+          <View style={styles.shortcutTop}>
+            <IconBadge icon={icon} tone={tone} size={twoColumns ? 44 : 38} />
+            <MaterialCommunityIcons name="arrow-top-right" size={19} color={colors.muted} />
+          </View>
+          <Text style={[styles.shortcutLabel, twoColumns && styles.shortcutLabelWide]}>{twoColumns || largeText ? label : short}</Text>
+          {twoColumns || largeText ? <Text style={styles.hint}>{hint}</Text> : null}
+        </Pressable>
+      ))}
+    </Grid>
   </>;
 
   const recentRecords = <>
@@ -71,35 +100,48 @@ export function HomeScreen({ navigation }: any) {
   </>;
 
   return <Screen>
-    {!sidebarMode ? <View style={styles.topRow}><BrandLogo withName size={40} />{notices}</View> : null}
+    {!sidebarMode ? <View style={styles.topRow}><BrandLogo withName size={40} tagline={false} />{notices}</View> : null}
     <View style={sidebarMode ? styles.titleRow : undefined}>
-      <View style={{ flex: 1, minWidth: 0 }}><AppTitle eyebrow={todayLabel()} title={`Hola, ${user?.fullName?.split(' ')[0] || 'bienvenido'}`} subtitle="Tu información de salud, a mano. ¿Qué necesitas hacer hoy?" /></View>
+      <View style={{ flex: 1, minWidth: 0 }}><AppTitle eyebrow={todayLabel()} title={`Hola, ${user?.fullName?.split(' ')[0] || 'bienvenido'}`} /></View>
       {sidebarMode ? notices : null}
     </View>
     <ProfileSelector />
+    {hero}
     {split ? <View style={styles.split}>
-      <View style={styles.main}>{hero}{recentRecords}</View>
-      <View style={styles.aside}>{quickActions}</View>
-    </View> : <>{hero}{quickActions}{recentRecords}</>}
+      <View style={styles.section}>{quickActions}</View>
+      <View style={styles.section}>{recentRecords}</View>
+    </View> : <>{quickActions}{recentRecords}</>}
   </Screen>;
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 28 },
+  topRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 18 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 20 },
-  notice: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.surface },
+  notice: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.surface },
   noticeHovered: { borderColor: colors.primary, backgroundColor: colors.surfaceHover },
   noticeText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
-  hero: { padding: 24, marginTop: 4, marginBottom: 8, borderRadius: 26, overflow: 'hidden' },
-  heroArt: { position: 'absolute', right: -24, top: -30, pointerEvents: 'none' },
-  welcomeHeading: { flexDirection: 'row', gap: 14, alignItems: 'center', marginBottom: 12 },
-  welcomeTitle: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32, letterSpacing: -0.4, color: colors.text, flex: 1 },
-  welcomeText: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 27, color: colors.text, marginBottom: 12, maxWidth: 560 },
+  hero: { padding: 18, paddingBottom: 12, marginBottom: 0, borderRadius: 22, overflow: 'hidden' },
+  heroWide: { paddingHorizontal: 28, paddingRight: '36%', paddingTop: 24, paddingBottom: 16 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  heroCopy: { flex: 1, gap: 6 },
+  heroArt: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '36%', pointerEvents: 'none', alignItems: 'center', justifyContent: 'center' },
+  innerRing: { position: 'absolute', width: 240, height: 240, borderRadius: 120, borderWidth: 1, borderColor: '#75EAD728' },
+  outerRing: { position: 'absolute', width: 326, height: 326, borderRadius: 163, borderWidth: 1, borderColor: '#75EAD718' },
+  welcomeTitle: { fontFamily: fonts.bold, fontSize: 23, lineHeight: 31, letterSpacing: -0.6, color: colors.text },
+  welcomeWide: { fontSize: 28, lineHeight: 36 },
+  welcomeText: { fontSize: 16, lineHeight: 24, color: '#D3E7EB' },
   heroActionWide: { alignSelf: 'flex-start' },
-  readOnly: { color: colors.muted, fontSize: 16, lineHeight: 24 },
+  readOnly: { color: colors.text, fontSize: 16, lineHeight: 24 },
   split: { flexDirection: 'row', alignItems: 'flex-start', gap: 28 },
-  main: { flex: 1.45, minWidth: 0 },
-  aside: { flex: 1, minWidth: 0, marginTop: -28 },
+  section: { flex: 1, minWidth: 0 },
+  shortcut: { flexGrow: 1, backgroundColor: colors.surface, borderRadius: 18, borderColor: colors.borderSoft, borderWidth: 1, padding: 14, marginBottom: 12, ...shadow(shadows.card) },
+  shortcutWide: { padding: 16 },
+  shortcutTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  shortcutLabel: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 23 },
+  shortcutLabelWide: { fontSize: 18, lineHeight: 26 },
+  shortcutHover: { borderColor: colors.primaryDark, backgroundColor: colors.surfaceHover, transform: [{ translateY: -2 }] },
+  shortcutPressed: { opacity: .85 },
+  hint: { fontSize: 15, lineHeight: 22, color: colors.muted, marginTop: 3 },
   event: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, marginBottom: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.surface, ...shadow(shadows.card) },
   eventHovered: { borderColor: colors.border, backgroundColor: colors.surfaceHover },
   eventTitle: { color: colors.text, fontSize: 18, lineHeight: 27, fontFamily: fonts.bold },

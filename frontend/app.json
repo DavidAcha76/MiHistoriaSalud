@@ -5,19 +5,19 @@
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0C1B24",
+    "backgroundColor": "#0A1624",
     "icon": "./assets/brand/clinia-icon.png",
     "splash": {
       "image": "./assets/brand/clinia-splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0C1B24"
+      "backgroundColor": "#0A1624"
     },
     "android": {
       "package": "com.hermesoft.mihistoriasalud",
       "permissions": [],
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/clinia-adaptive-icon.png",
-        "backgroundColor": "#0C1B24"
+        "backgroundColor": "#0A1624"
       }
     },
     "ios": {

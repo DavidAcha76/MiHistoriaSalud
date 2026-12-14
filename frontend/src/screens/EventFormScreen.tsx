@@ -1,6 +1,7 @@
 import { useFeedback } from '../context/FeedbackContext';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppModal } from '../components/Motion';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
@@ -112,7 +113,7 @@ function EventTypePicker({ value, disabled, onChange }: { value: EventType; disa
     </Pressable>
     {disabled ? <Text style={styles.typeLockedHint}>El tipo no se puede cambiar al editar un registro.</Text> : null}
 
-    <Modal visible={visible} transparent animationType="none" onRequestClose={() => setVisible(false)}>
+    <AppModal visible={visible} onRequestClose={() => setVisible(false)}>
       <View style={styles.typeModal}>
         <Pressable accessibilityRole="button" accessibilityLabel="Cerrar selector de tipo" style={StyleSheet.absoluteFill} onPress={() => setVisible(false)} />
         <View style={styles.typeSheet}>
@@ -129,7 +130,7 @@ function EventTypePicker({ value, disabled, onChange }: { value: EventType; disa
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   </View>;
 }
 

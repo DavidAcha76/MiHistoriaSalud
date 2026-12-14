@@ -5,7 +5,6 @@ cd "$ROOT/backend"
 [ -f .env ] || { echo 'Configura backend/.env con las credenciales de la base remota.' >&2; exit 1; }
 npm ci
 cd "$ROOT/frontend"
-[ -f .env ] || printf 'EXPO_PUBLIC_API_URL=\n' > .env
 npm ci
 echo "Listo."
 echo "Backend: cd backend && npm run dev"

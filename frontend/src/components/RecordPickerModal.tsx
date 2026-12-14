@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppModal } from './Motion';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { apiRequest } from '../api/client';
 import { EmptyState, Field, FormError, IconBadge, LoadingState, SecondaryButton, type PressState } from './ui';
@@ -38,7 +39,7 @@ export function RecordPickerModal({ visible, profileId, title, hint, excludeIds 
   }, [visible, profileId, page, search]);
   useEffect(() => { if (!visible) { setQuery(''); setSearch(''); setPage(1); } }, [visible]);
   const items = (data?.items || []).filter((event) => !excludeIds.includes(event.id));
-  return <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+  return <AppModal visible={visible} onRequestClose={onClose}>
     <View style={styles.overlay}>
       <Pressable accessibilityRole="button" accessibilityLabel="Cerrar selector de registros" style={StyleSheet.absoluteFill} onPress={onClose} />
       <View accessibilityViewIsModal style={styles.sheet}>
@@ -66,7 +67,7 @@ export function RecordPickerModal({ visible, profileId, title, hint, excludeIds 
         </ScrollView>
       </View>
     </View>
-  </Modal>;
+  </AppModal>;
 }
 
 const styles = StyleSheet.create({

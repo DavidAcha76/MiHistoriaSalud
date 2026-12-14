@@ -15,6 +15,7 @@ import { colors, fonts } from './src/theme/colors';
 import { WebAccessibility } from './src/components/WebAccessibility';
 import { FeedbackProvider } from './src/context/FeedbackContext';
 import { BrandLogo } from './src/components/BrandLogo';
+import { MotionProvider } from './src/components/Motion';
 
 export default function App() {
   const [loaded] = useFonts({
@@ -23,8 +24,19 @@ export default function App() {
     [fonts.semibold]: Manrope_600SemiBold,
     [fonts.bold]: Manrope_700Bold
   });
-  if (!loaded) return <View style={styles.loading}><StatusBar style="light" /><BrandLogo size={72} /><ActivityIndicator size="large" color={colors.primary} /></View>;
-  return <SafeAreaProvider><WebAccessibility /><AuthProvider><ProfileProvider><FeedbackProvider><StatusBar style="light"/><AppNavigator/></FeedbackProvider></ProfileProvider></AuthProvider></SafeAreaProvider>;
+  return <SafeAreaProvider>
+    <WebAccessibility />
+    <StatusBar style="light" />
+    <MotionProvider>
+      {loaded ? <AuthProvider>
+        <ProfileProvider>
+          <FeedbackProvider><AppNavigator /></FeedbackProvider>
+        </ProfileProvider>
+      </AuthProvider> : <View style={styles.loading}>
+        <BrandLogo size={72} /><ActivityIndicator size="large" color={colors.primary} />
+      </View>}
+    </MotionProvider>
+  </SafeAreaProvider>;
 }
 
 const styles = StyleSheet.create({ loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28, backgroundColor: colors.background } });

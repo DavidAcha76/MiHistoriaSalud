@@ -16,16 +16,15 @@ Conexión verificada: `DB_USER=db65746` y `DB_NAME=db65746`. La cadena inferior 
 
 Las migraciones usan sintaxis de MySQL 8.0: InnoDB, JSON, índices descendentes y claves foráneas. Para que MySQL aplique también la restricción `CHECK` de intensidad de síntomas se necesita 8.0.16 o posterior. El script `db:check` informa de la versión exacta del servidor. Las operaciones DDL de MySQL hacen commit implícito: si una migración falla después de crear o alterar tablas, su transacción no deshace todo el esquema; revisa el error antes de reejecutarla.
 
-- `backend/.env`: servidor local, CORS de desarrollo y credenciales MySQL.
-- `backend/.env.production`: servidor publicado, dominios HTTPS y las mismas credenciales MySQL.
-- `frontend/.env`: `EXPO_PUBLIC_API_URL=` activa detección de la API local.
-- Los archivos de entorno son privados y están excluidos de Git. `backend/.env.example` y `frontend/.env.example` documentan todas las variables sin credenciales reales.
-- `SEED_DEMO=false` en ambos entornos; no se crean cuentas ni registros ficticios.
+- `backend/.env` reúne la configuración de la API. El comando de desarrollo aplica los valores locales al arrancar y conserva la conexión MySQL del archivo.
+- Expo detecta la API local en desarrollo y usa `https://api.clinia.win/api` en las compilaciones publicadas.
+- `backend/.env` queda excluido de Git. La plantilla `backend/.env.example` documenta las variables sin las credenciales del sitio.
+- `SEED_DEMO=false` desactiva los datos de demostración.
 - La IA usa `AI_MOCK_MODE=false`: configura `DEEPSEEK_API_KEY` en el backend para habilitar el proveedor real. Los pagos siguen siendo simulados. Consulta [Configuración de IA](IA.md).
 
 `DB_SSL_MODE=preferred` solicita TLS sin verificación del certificado, siguiendo la cadena facilitada. Solo se admite una conexión sin TLS cuando el servidor declara no soportarlo. Los errores de autenticación o negociación TLS no provocan una degradación automática. También se admiten `required`, `verify_identity` y `disabled`. [Modos SSL de MySQL](https://dev.mysql.com/doc/refman/8.4/en/connection-options.html).
 
-En la comprobación del hosting, `Ssl_cipher` quedó vacío: la conexión efectiva no usa TLS. Para exigir cifrado se necesita habilitarlo en el servidor y cambiar ambos entornos a `DB_SSL_MODE=required` (o `verify_identity` con un certificado válido).
+En la comprobación del hosting, `Ssl_cipher` quedó vacío: la conexión efectiva no usa TLS. Para exigir cifrado se necesita habilitarlo en el servidor y configurar `DB_SSL_MODE=required` (o `verify_identity` con un certificado válido).
 
 Las contraseñas con `#` deben ir entre comillas en los archivos de entorno; de otro modo dotenv interpreta ese carácter como el inicio de un comentario.
 
@@ -38,17 +37,6 @@ npm.cmd run db:check
 ```
 
 La comprobación conecta, informa de TLS y enumera tablas y migraciones sin modificar datos. Si aparece `ER_ACCESS_DENIED_ERROR`, revisa usuario, contraseña y permisos de acceso remoto del hosting. El nombre de la base y el usuario deben coincidir exactamente con el panel; no son necesariamente el nombre del servidor.
-
-Para comprobar el archivo de producción:
-
-```powershell
-$env:DOTENV_CONFIG_PATH = '.env.production'
-try {
-    npm.cmd run db:check
-} finally {
-    Remove-Item Env:DOTENV_CONFIG_PATH
-}
-```
 
 Antes del primer arranque, con acceso confirmado y una copia de seguridad si la base ya tiene datos:
 
@@ -109,10 +97,11 @@ $env:REACT_NATIVE_PACKAGER_HOSTNAME = '192.168.1.50'
 npm.cmd start
 ```
 
-Para usar otra máquina, otro puerto o un túnel de la API, define en `frontend/.env`:
+Para usar otra máquina, otro puerto o un túnel de la API, ejecuta lo siguiente desde `frontend` en PowerShell.
 
-```dotenv
-EXPO_PUBLIC_API_URL=http://192.168.1.50:4000/api
+```powershell
+$env:EXPO_PUBLIC_API_URL = 'http://192.168.1.50:4000/api'
+npm.cmd start
 ```
 
 Reinicia Expo al cambiar de entorno. Un túnel de Expo transporta Metro, no la API del puerto 4000. Fuera de la LAN usa la API publicada.
@@ -173,7 +162,7 @@ Para probar la web local contra producción, añade temporalmente `http://localh
 Se sigue la [guía de Node.js de MonsterASP](https://help.monsterasp.net/books/nodejs/page/how-to-run-nodejs-application): IIS inicia Node con `httpPlatformHandler`, asigna `PORT` y requiere `node_modules` instalado en el paquete.
 
 1. Configura el sitio `api.clinia.win`, DNS, HTTPS y una versión de Node compatible (22.13 o posterior).
-2. Confirma el acceso con `backend/.env.production` y aplica las migraciones pendientes.
+2. Confirma el acceso con `backend/.env` y aplica las migraciones pendientes.
 3. Activa Web Deploy en el panel y descarga el perfil de publicación del sitio de la API. Guárdalo en `backend/monsterasp.publishsettings`. Las credenciales del perfil pertenecen al sitio web; son distintas de las de MySQL. El archivo está excluido de Git.
 4. Ejecuta el BAT:
 
@@ -182,13 +171,13 @@ cd backend
 .\build-monsterasp.bat
 ```
 
-El BAT ejecuta las pruebas, valida `.env.production`, prepara `backend/dist/monsterasp-XXXXXX` y un ZIP con el mismo nombre. Instala las dependencias de producción y copia ese archivo como `.env` del paquete. El ZIP contiene secretos: pertenece únicamente al sitio de la API. `backend/dist/latest.json` identifica la última carpeta preparada.
+El BAT ejecuta las pruebas, valida `backend/.env`, prepara `backend/dist/monsterasp-XXXXXX` y un ZIP con el mismo nombre. Instala las dependencias de producción y copia `.env` al paquete. El ZIP contiene credenciales de la API y debe ir solo a ese sitio. `backend/dist/latest.json` identifica la última carpeta preparada.
 
 Antes de subir comprueba la conexión y exige que todas las migraciones estén aplicadas. Usa Web Deploy, ya instalado en esta PC, siguiendo la [guía de publicación por línea de comandos de MonsterASP](https://help.monsterasp.net/books/deploy/page/how-to-deploy-website-content-from-command-line). Tras subir exige que `https://api.clinia.win/health/ready` confirme MySQL y que el preflight CORS de `https://clinia.win` responda correctamente. Si falta el perfil, conserva el ZIP y termina indicando el requisito pendiente.
 
 | Opción del BAT | Uso |
 | --- | --- |
-| `-SoloBuild` | Generar carpeta y ZIP sin publicar ni conectar a MySQL |
+| `-SoloBuild` | Generar una carpeta para subir por SFTP y un ZIP, sin publicar ni conectar a MySQL |
 | `-SoloBuild -Offline` | Usar únicamente las dependencias instaladas/en caché |
 | `-SimularSubida` | Preparar y consultar los cambios en Web Deploy sin escribir en el hosting |
 | `-PublishSettings "C:\ruta\sitio.publishsettings"` | Usar otro perfil de publicación |
@@ -196,9 +185,20 @@ Antes de subir comprueba la conexión y exige que todas las migraciones estén a
 | `-PermitirCertificadoNoConfiable` | Omitir la validación del certificado Web Deploy, solo si se revisó ese fallo |
 | `-Ayuda` | Mostrar los comandos disponibles |
 
-Por defecto, la primera subida añade `.env`; las siguientes lo conservan. No borra archivos adicionales del servidor y omite `storage` y `logs`. La contraseña se lee desde el perfil, sin incluirla en los argumentos del proceso. Si el hosting bloquea archivos en uso, detén/reinicia el sitio desde el panel antes de repetir la subida.
+Por defecto, Web Deploy añade `.env` en la primera subida y lo conserva en las siguientes. También conserva los archivos adicionales, `storage` y `logs`. La contraseña se lee desde el perfil, sin incluirla en los argumentos del proceso. Si el hosting bloquea archivos en uso, detén el sitio desde el panel antes de repetir la subida.
 
-Como alternativa, sube el ZIP desde el administrador de archivos de MonsterASP y descomprímelo en `/wwwroot`, conservando `.env` y documentos en actualizaciones. La estructura esperada es:
+### Publicar la API por SFTP
+
+Desde `backend`, confirma el acceso a MySQL y prepara la carpeta.
+
+```powershell
+node scripts/check-db.js --require-migrations
+.\build-monsterasp.bat -SoloBuild
+```
+
+Abre la carpeta `monsterasp-*` que muestra el BAT. Conecta FileZilla u otro cliente por SFTP con `FTP_HOST`, `SFTP_PORT`, `FTP_USER` y `FTP_PASSWORD` de `backend/.env`. El empaquetador omite esa sección del archivo que va al servidor. Sube el contenido de la carpeta a `FTP_REMOTE_DIR` con los archivos ocultos visibles para incluir el `.env` del paquete en la primera subida. En actualizaciones, conserva el `.env`, `storage/private` y `logs` del servidor. [Guía de SFTP de MonsterASP](https://help.monsterasp.net/websites/deploy/ftp-sftp).
+
+También puedes extraer el ZIP en `/wwwroot` desde el administrador de archivos de MonsterASP. La estructura esperada es la siguiente.
 
 ```text
 /wwwroot/
@@ -233,6 +233,8 @@ cd frontend
 ```
 
 El BAT comprueba TypeScript, ejecuta las pruebas y exporta la web con `https://api.clinia.win/api`. Genera `frontend/dist` y `frontend/dist-web/clinia-web-FECHA.zip`. Mueve los assets que Expo ubica bajo `assets/node_modules` a `assets/vendor` y actualiza el bundle: IIS/MonsterASP puede bloquear el segmento `node_modules` aunque los archivos se hayan subido. Verifica específicamente `index.html`, `web.config`, JavaScript y los assets de navegación. `-Offline` evita las consultas de Expo y utiliza dependencias instaladas/en caché; `-Ayuda` muestra las opciones.
+
+Para publicar por SFTP, usa `FTP_FRONTEND_HOST`, `SFTP_FRONTEND_PORT`, `FTP_FRONTEND_USER` y `FTP_FRONTEND_PASSWORD` de `backend/.env`. Sube el contenido de `frontend/dist` a `FTP_FRONTEND_REMOTE_DIR` en el sitio web. Las credenciales quedan en el archivo local. [Guía de SFTP de MonsterASP](https://help.monsterasp.net/websites/deploy/ftp-sftp).
 
 Para publicarla automáticamente, activa Web Deploy en MonsterASP, descarga el perfil específico de `www.clinia.win` y guárdalo como `frontend/monsterasp.publishsettings`. Después ejecuta:
 

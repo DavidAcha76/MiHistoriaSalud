@@ -32,6 +32,7 @@ import { AuditScreen } from '../screens/AuditScreen';
 import { RecoverPasswordScreen } from '../screens/RecoverPasswordScreen';
 import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
 import { takeResetToken } from '../utils/resetLink';
+import { useReducedMotion } from '../components/Motion';
 import { AppTabBar } from '../components/AppTabBar';
 import { BrandLogo } from '../components/BrandLogo';
 import { InTabsContext, useLayout } from '../hooks/useLayout';
@@ -42,7 +43,8 @@ const AIStack = createNativeStackNavigator();
 const navigationTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, primary: colors.primary, background: colors.background, card: colors.backgroundDeep, text: colors.text, border: colors.borderSoft, notification: colors.danger } };
 
 function AINavigator() {
-  return <AIStack.Navigator screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: colors.backgroundDeep }, headerTintColor: colors.primary, headerTitleStyle: { color: colors.text, fontFamily: fonts.bold }, contentStyle: { backgroundColor: colors.background }, headerBackButtonDisplayMode: 'minimal' }}>
+  const reduced = useReducedMotion();
+  return <AIStack.Navigator screenOptions={{ animation: reduced ? 'none' : 'default', headerShadowVisible: false, headerStyle: { backgroundColor: colors.backgroundDeep }, headerTintColor: colors.primary, headerTitleStyle: { color: colors.text, fontFamily: fonts.bold }, contentStyle: { backgroundColor: colors.background }, headerBackButtonDisplayMode: 'minimal' }}>
     <AIStack.Screen name="AICenter" component={AICenterScreen} options={{ headerShown: false }} />
     <AIStack.Screen name="AIAnalysis" component={AIScreen} options={{ title: 'Revisar registros' }} />
     <AIStack.Screen name="Chat" component={ChatScreen} options={{ title: 'Asistente de IA' }} />
@@ -54,8 +56,7 @@ function MainTabs() {
   const { sidebarMode } = useLayout();
   return <InTabsContext.Provider value><Tabs.Navigator tabBar={(props) => <AppTabBar {...props} />} screenOptions={{
     headerShown: false,
-    tabBarPosition: sidebarMode ? 'left' : 'bottom',
-    animation: 'none'
+    tabBarPosition: sidebarMode ? 'left' : 'bottom'
   }}>
     <Tabs.Screen name="Inicio" component={HomeScreen} />
     <Tabs.Screen name="Medicinas" component={MedicationScheduleScreen} />
@@ -66,11 +67,12 @@ function MainTabs() {
 }
 
 export function AppNavigator() {
+  const reduced = useReducedMotion();
   const { user, loading } = useAuth();
   // RF-03: un enlace de recuperación abre directamente la pantalla para crear la contraseña nueva.
   const [resetToken] = useState(() => takeResetToken());
   if (loading) return <View accessibilityRole="progressbar" accessibilityLabel="Abriendo Clinia" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28, backgroundColor: colors.background }}><BrandLogo size={72} /><ActivityIndicator size="large" color={colors.primary} /></View>;
-  return <NavigationContainer theme={navigationTheme}><Stack.Navigator initialRouteName={!user && resetToken ? 'ResetPassword' : undefined} screenOptions={({ navigation }) => ({ headerShadowVisible: false, headerStyle: { backgroundColor: colors.backgroundDeep }, headerTintColor: colors.primary, headerTitleStyle: { color: colors.text, fontFamily: fonts.bold, fontSize: 18 }, contentStyle: { backgroundColor: colors.background }, headerBackVisible: false, headerLeft: ({ canGoBack }) => canGoBack ? <Pressable accessibilityRole="button" accessibilityLabel="Volver a la pantalla anterior" onPress={() => navigation.goBack()} style={{ minHeight: 48, paddingRight: 14, flexDirection: 'row', alignItems: 'center' }}><MaterialCommunityIcons name="chevron-left" size={26} color={colors.primary} /><Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 16 }}>Volver</Text></Pressable> : null })}>
+  return <NavigationContainer theme={navigationTheme}><Stack.Navigator initialRouteName={!user && resetToken ? 'ResetPassword' : undefined} screenOptions={({ navigation }) => ({ animation: reduced ? 'none' : 'default', headerShown: Boolean(user), headerShadowVisible: false, headerStyle: { backgroundColor: colors.backgroundDeep }, headerTintColor: colors.primary, headerTitleStyle: { color: colors.text, fontFamily: fonts.bold, fontSize: 18 }, contentStyle: { backgroundColor: colors.background }, headerBackVisible: false, headerLeft: ({ canGoBack }) => canGoBack ? <Pressable accessibilityRole="button" accessibilityLabel="Volver a la pantalla anterior" onPress={() => navigation.goBack()} style={{ minHeight: 48, paddingRight: 14, flexDirection: 'row', alignItems: 'center' }}><MaterialCommunityIcons name="chevron-left" size={26} color={colors.primary} /><Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 16 }}>Volver</Text></Pressable> : null })}>
     {user ? <>
       <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
       <Stack.Screen name="EventForm" component={EventFormScreen} options={{ title: 'Registrar evento' }} />

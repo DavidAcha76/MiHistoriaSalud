@@ -34,6 +34,9 @@ async function mockApi(context, signedIn) {
     let data;
     let status = 200;
     if (endpoint === '/auth/me') data = user;
+    else if (endpoint === '/auth/login' || endpoint === '/auth/register') data = { user, accessToken: 'local-qa-only', refreshToken: 'local-qa-only' };
+    else if (endpoint === '/auth/recover') data = { message: 'Revisa tu correo de prueba.' };
+    else if (endpoint === '/auth/reset') data = { message: 'Contraseña de prueba actualizada.' };
     else if (endpoint === '/profiles') data = profiles;
     else if (endpoint.endsWith('/confirm')) { state.confirmed = true; data = { confirmed: true }; }
     else if (endpoint.endsWith('/medication-regimens')) {
@@ -77,7 +80,46 @@ async function main() {
   const address = `http://127.0.0.1:${server.address().port}`;
   let browser;
   try {
-    browser = await chromium.launch({ channel: 'msedge', headless: true });
+    browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'msedge' });
+    // Con movimiento normal, y cambiando la preferencia sin recargar.
+    {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
+      const state = await mockApi(context, false);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(address);
+      const email = page.getByRole('textbox', { name: 'Correo electrónico', exact: true });
+      await email.fill(user.email);
+      await page.getByRole('button', { name: /^Ver presentación 2/ }).click();
+      await page.getByText(/Consulta tus horarios y anota/).waitFor();
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.getByRole('button', { name: /^Ver presentación 3/ }).click();
+      await page.getByText(/Guarda tus recetas y resultados/).waitFor();
+      assert.equal(await email.inputValue(), user.email);
+      assert.equal(await page.getByRole('button', { name: 'Entrar a mi cuenta' }).evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+      await page.getByRole('button', { name: '¿Olvidaste tu contraseña?' }).click();
+      await email.fill(user.email);
+      await email.press('Enter');
+      await page.getByText('Revisa tu correo de prueba.').waitFor();
+      await page.getByRole('button', { name: 'Tengo un código' }).click();
+      await page.getByLabel('Código de recuperación', { exact: true }).fill('codigo-de-restablecimiento-ficticio');
+      await page.getByLabel('Nueva contraseña', { exact: true }).fill('ClaveLocal8');
+      await page.getByLabel('Repite la nueva contraseña', { exact: true }).fill('ClaveLocal8');
+      await page.getByRole('button', { name: 'Guardar nueva contraseña' }).click();
+      await page.getByRole('status').filter({ hasText: 'Contraseña de prueba actualizada.' }).waitFor();
+      await email.fill(user.email);
+      await email.press('Enter');
+      const password = page.getByLabel('Contraseña', { exact: true });
+      assert.ok(await password.evaluate(input => document.activeElement === input));
+      await password.fill('ClaveLocal8');
+      await password.press('Enter');
+      await page.getByRole('heading', { name: 'Hola, Elena' }).waitFor();
+      assert.deepEqual(state.requests.filter(r => r.method === 'POST').map(r => r.endpoint), ['/auth/recover', '/auth/reset', '/auth/login']);
+      assert.deepEqual(errors, []);
+      results.push('Presentación, movimiento reducido, recuperación y acceso con teclado verificados');
+      await context.close();
+    }
     for (const width of [320, 390, 768, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 960 }, reducedMotion: 'reduce' });
       await mockApi(context, false);
@@ -98,6 +140,21 @@ async function main() {
       await page.getByRole('button', { name: 'Crear mi cuenta', exact: true }).click();
       await page.getByText('Repite tu contraseña', { exact: true }).waitFor();
       await checkLayout(page, `Registro ${width}px`);
+      if (width === 390) {
+        const form = [
+          ['Nombre completo', user.fullName], ['Correo electrónico', user.email],
+          ['Contraseña', 'ClaveLocal8'], ['Repite tu contraseña', 'ClaveLocal8']
+        ];
+        await page.getByLabel('Nombre completo', { exact: true }).focus();
+        for (const [label, value] of form) {
+          const input = page.getByLabel(label, { exact: true }).filter({ visible: true });
+          assert.ok(await input.evaluate(el => document.activeElement === el), `Foco en ${label}`);
+          await input.fill(value);
+          await input.press('Enter');
+        }
+        await page.getByRole('heading', { name: 'Hola, Elena' }).waitFor();
+        results.push('Registro con teclado verificado');
+      }
       await context.close();
     }
     for (const width of [320, 390, 768, 1440]) {

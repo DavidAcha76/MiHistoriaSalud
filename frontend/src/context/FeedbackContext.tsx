@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, gradients } from '../theme/colors';
+import { Enter } from '../components/Motion';
 import { gradient } from '../theme/effects';
 
 const FeedbackContext = createContext<(message: string) => void>(() => {});
@@ -10,11 +11,11 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState('');
   const insets = useSafeAreaInsets();
   return <FeedbackContext.Provider value={setMessage}><View style={styles.root}>
-    {message ? <View style={[styles.banner, { paddingTop: Math.max(insets.top, 12) }]}>
+    {message ? <Enter key={message} offset={-14} style={[styles.banner, { paddingTop: Math.max(insets.top, 12) }]}>
       <View style={styles.icon}><MaterialCommunityIcons name="check" size={22} color={colors.background} /></View>
       <Text accessibilityLiveRegion="polite" role="status" style={styles.text}>{message}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Cerrar mensaje de confirmación" onPress={() => setMessage('')} style={styles.close}><MaterialCommunityIcons name="close" size={24} color={colors.primary} /></Pressable>
-    </View> : null}
+    </Enter> : null}
     {children}
   </View></FeedbackContext.Provider>;
 }

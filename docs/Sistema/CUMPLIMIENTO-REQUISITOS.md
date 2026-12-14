@@ -63,7 +63,7 @@ Revisión del 20 de octubre de 2026. Se contrastó el software con `Perfil de gr
 | RNF-13 | Cumple | Adaptadores de IA, almacenamiento (`database`, `local`, `s3`) y correo |
 | RNF-14 | Cumple | Los errores del proveedor no bloquean el historial |
 | RNF-15 ➕ | Implementado | `db:backup` y `db:restore`, con SHA-256, confirmación del nombre de la base y procedimiento documentado |
-| RNF-16 ➕ | Implementado | `backend/.env.example` y `frontend/.env.example` sin credenciales; los respaldos están excluidos de Git |
+| RNF-16 ➕ | Implementado | `backend/.env.example` documenta la configuración sin credenciales. El archivo real y los respaldos quedan excluidos de Git. |
 
 Protección frente a intentos repetidos (CU-01, PS-11) ➕: tras 5 intentos fallidos en 15 minutos la cuenta se bloquea temporalmente (`429`), y hay un límite adicional de 20 solicitudes de credenciales por IP.
 

@@ -11,7 +11,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($Ayuda) {
     Write-Host 'build-monsterasp.bat                   Prepara ZIP y sube con Web Deploy.'
-    Write-Host 'build-monsterasp.bat -SoloBuild         Solo genera carpeta y ZIP.'
+    Write-Host 'build-monsterasp.bat -SoloBuild         Genera carpeta para SFTP y ZIP sin publicar.'
     Write-Host 'build-monsterasp.bat -SoloBuild -Offline Usa las dependencias en cache.'
     Write-Host 'build-monsterasp.bat -SimularSubida     Consulta los cambios sin subirlos.'
     Write-Host 'Opciones: -PublishSettings ruta, -ActualizarEntorno, -PermitirCertificadoNoConfiable.'
@@ -26,7 +26,7 @@ try {
     $npmExe = (Get-Command npm.cmd -ErrorAction Stop).Source
     & $nodeExe -e "const [major,minor]=process.versions.node.split('.').map(Number);if(major<22||(major===22&&minor<13)){console.error('Se requiere Node 22.13 o posterior.');process.exit(1)}"
     if ($LASTEXITCODE -ne 0) { throw 'Version de Node incompatible.' }
-    if (!(Test-Path -LiteralPath '.env.production')) { throw 'Falta backend/.env.production.' }
+    if (!(Test-Path -LiteralPath '.env')) { throw 'Falta backend/.env.' }
     if (!(Test-Path -LiteralPath 'node_modules')) {
         $installArgs = @('ci', '--no-audit', '--no-fund', '--cache', '.npm-cache')
         if ($Offline) { $installArgs += '--offline' }

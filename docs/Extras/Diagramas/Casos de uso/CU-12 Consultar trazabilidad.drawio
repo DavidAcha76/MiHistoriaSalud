@@ -1,0 +1,22 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="CU-12 Consultar trazabilidad" id="CU12Consultartrazabi">
+    <mxGraphModel dx="880" dy="382" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="583" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="sys" value="Sistema de historia clínica personal" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#777777;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontFamily=Arial;fontSize=18;" vertex="1" parent="1"><mxGeometry x="175" y="14" width="685" height="354" as="geometry"/></mxCell>
+        <mxCell id="main" value="CU-12: Consultar&lt;br&gt;trazabilidad" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=17;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="248" y="168" width="194" height="79" as="geometry"/></mxCell>
+        <mxCell id="act0" value="Usuario titular" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="70" y="78" width="30" height="74" as="geometry"/></mxCell>
+        <mxCell id="act1" value="Representante&lt;br&gt;autorizado" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="70" y="228" width="30" height="74" as="geometry"/></mxCell>
+        <mxCell id="r0" value="Verificar autorización del&lt;br&gt;perfil" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="540" y="70" width="250" height="76" as="geometry"/></mxCell>
+        <mxCell id="r1" value="Filtrar por periodo o tipo&lt;br&gt;de acción" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="543" y="170" width="243" height="76" as="geometry"/></mxCell>
+        <mxCell id="r2" value="Rechazar acceso a perfil&lt;br&gt;ajeno" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="539" y="270" width="251" height="76" as="geometry"/></mxCell>
+        <mxCell id="ea0" value="" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=none;" edge="1" parent="1" source="act0" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="ea1" value="" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=none;" edge="1" parent="1" source="act1" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="er0" value="«include»" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=open;endSize=12;dashed=1;" edge="1" parent="1" source="main" target="r0"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="er1" value="«extend»" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=open;endSize=12;dashed=1;" edge="1" parent="1" source="r1" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="er2" value="«extend»" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=open;endSize=12;dashed=1;" edge="1" parent="1" source="r2" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

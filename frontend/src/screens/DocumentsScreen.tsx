@@ -115,7 +115,7 @@ export function DocumentsScreen({ navigation }: any) {
         </View>
       </Card>;
     })}</Grid>
-    {!loading && !error && selectedProfile && !docs.length ? <EmptyState icon="file-upload-outline" tone="accent" text="Aún no guardaste documentos. Usa «Subir documento» para añadir una receta o un resultado." /> : null}
+    {!loading && !error && selectedProfile && !docs.length ? <EmptyState illustration="records" title="Aún no guardaste documentos" text={canEdit ? 'Usa «Subir documento» para añadir una receta o un resultado.' : 'Aquí verás los archivos que se añadan a este perfil.'} /> : null}
     {selectedProfile ? <RecordPickerModal visible={Boolean(linking)} profileId={selectedProfile.id} title="Vincular a un registro" hint={linking ? `Elige el registro de salud al que corresponde «${linking.originalName || linking.original_name}».` : ''} excludeIds={linking?.eventId ? [linking.eventId] : []} onClose={() => setLinking(null)} onSelect={(record) => { const doc = linking; setLinking(null); if (doc) void linkTo(doc, record.id); }} /> : null}
   </Screen>;
 }

@@ -1,9 +1,11 @@
 ﻿import React, { createContext, useContext, useId, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, fonts, gradients, shadows } from '../theme/colors';
 import { gradient, shadow } from '../theme/effects';
+import { HealthIllustration, type IllustrationName } from './HealthIllustration';
+import { Enter, ScreenContent, useMotionValue } from './Motion';
 import { useLayout } from '../hooks/useLayout';
 
 export type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -31,7 +33,9 @@ export function Screen({ children, scroll = true, form = false }: { children: Re
   return <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
     <View aria-hidden style={styles.ambient} />
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={80}>
-      {scroll ? <ScrollView style={styles.flex} contentContainerStyle={contentStyle} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">{children}</ScrollView> : <View style={[...contentStyle, styles.screenFlex]}>{children}</View>}
+      <ScreenContent>
+        {scroll ? <ScrollView style={styles.flex} contentContainerStyle={contentStyle} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">{children}</ScrollView> : <View style={[...contentStyle, styles.screenFlex]}>{children}</View>}
+      </ScreenContent>
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
@@ -49,24 +53,30 @@ export function AppTitle({ title, subtitle, eyebrow, children }: { title: string
 /** Marca los campos para que en web el foco se muestre en el marco y no como un segundo contorno. */
 const fieldDataSet = { dataSet: { cliniaField: 'true' } } as object;
 
-export function Field({ label, error, hint, icon, multiline, style, secureTextEntry, ...props }: TextInputProps & { label: string; error?: string; hint?: string; icon?: IconName }) {
+export function Field({ label, error, hint, icon, multiline, style, secureTextEntry, ...props }: TextInputProps & { ref?: React.Ref<TextInput>; label: string; error?: string; hint?: string; icon?: IconName }) {
   const [focused, setFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const id = useId();
+  const toggleLabel = (showPassword ? 'Ocultar ' : 'Mostrar ') + label.toLowerCase();
   return <View style={styles.field}>
     <Text nativeID={`${id}-label`} style={styles.label}>{label}</Text>
     {hint ? <Text nativeID={`${id}-hint`} style={styles.fieldHint}>{hint}</Text> : null}
-    <View style={[styles.inputFrame, multiline && styles.inputFrameMultiline, props.editable === false && styles.inputReadOnly, focused && styles.inputFocused, Boolean(error) && styles.inputError]}>
+    <View {...(Platform.OS === 'web' ? { dataSet: { cliniaFrame: 'true' } } : {})} style={[styles.inputFrame, multiline && styles.inputFrameMultiline, props.editable === false && styles.inputReadOnly, focused && styles.inputFocused, Boolean(error) && styles.inputError]}>
       {icon ? <MaterialCommunityIcons name={icon} size={22} color={focused ? colors.primary : colors.muted} style={[styles.inputIcon, multiline && styles.inputIconMultiline]} /> : null}
       <TextInput {...props} {...fieldDataSet} accessibilityLabel={props.accessibilityLabel || label} accessibilityHint={error || hint || props.accessibilityHint} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined} secureTextEntry={secureTextEntry && !showPassword} multiline={multiline} placeholderTextColor={colors.muted} selectionColor={colors.primary} onFocus={(event) => { setFocused(true); props.onFocus?.(event); }} onBlur={(event) => { setFocused(false); props.onBlur?.(event); }} style={[styles.input, Boolean(icon) && styles.inputWithIcon, multiline && styles.multilineInput, style]} />
+      {secureTextEntry ? <Pressable accessibilityRole="button" accessibilityLabel={toggleLabel}
+        accessibilityState={{ disabled: props.editable === false }} disabled={props.editable === false}
+        onPress={() => setShowPassword((shown) => !shown)} style={styles.passwordToggle}>
+        {(state) => <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={22}
+          color={showPassword || (state as PressState).hovered || state.pressed ? colors.primary : colors.muted} />}
+      </Pressable> : null}
     </View>
-    {secureTextEntry ? <Pressable accessibilityRole="button" accessibilityLabel={`${showPassword ? 'Ocultar' : 'Mostrar'} ${label.toLowerCase()}`} accessibilityState={{ expanded: showPassword }} onPress={() => setShowPassword(!showPassword)} style={styles.passwordToggle}><MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={22} color={colors.primary} /><Text style={styles.linkText}>{showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}</Text></Pressable> : null}
     {error ? <View style={styles.errorRow}><MaterialCommunityIcons name="alert-circle-outline" size={20} color={colors.danger} /><Text nativeID={`${id}-error`} accessibilityRole="alert" style={styles.error}>{error}</Text></View> : null}
   </View>;
 }
 
 type ButtonProps = { title: string; onPress: () => void; disabled?: boolean; loading?: boolean; danger?: boolean; icon?: IconName };
-export function PrimaryButton({ title, onPress, disabled, loading, danger = false, icon }: ButtonProps) {
+export function PrimaryButton({ title, onPress, disabled, loading, danger = false, icon, endIcon }: ButtonProps & { endIcon?: IconName }) {
   const inactive = Boolean(disabled || loading);
   const [text, glyph] = buttonContent(title, icon);
   return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: inactive, busy: Boolean(loading) }} onPress={onPress} disabled={inactive} style={(state) => {
@@ -75,6 +85,7 @@ export function PrimaryButton({ title, onPress, disabled, loading, danger = fals
   }}>
     {loading ? <ActivityIndicator color={colors.background} /> : null}
     <Text style={styles.buttonText}>{!loading && glyph ? <InlineIcon name={glyph} color={colors.background} /> : null}{loading ? 'Un momento…' : text}</Text>
+    {!loading && endIcon ? <MaterialCommunityIcons name={endIcon} size={21} color={colors.background} /> : null}
   </Pressable>;
 }
 /** Icono dentro del texto: si el título ocupa dos líneas, sigue centrado junto a la primera palabra. */
@@ -84,7 +95,7 @@ function InlineIcon({ name, color }: { name: IconName; color: string }) {
 export function SecondaryButton({ title, onPress, disabled, loading, danger = false, icon }: ButtonProps) {
   const inactive = Boolean(disabled || loading);
   const [text, glyph] = buttonContent(title, icon);
-  const color = danger ? colors.danger : colors.primary;
+  const color = danger ? colors.danger : colors.text;
   return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: inactive, busy: Boolean(loading) }} onPress={onPress} disabled={inactive} style={(state) => {
     const { pressed, hovered } = state as PressState;
     return [styles.secondaryButton, danger && styles.secondaryDanger, !inactive && hovered && (danger ? styles.secondaryDangerHovered : styles.secondaryHovered), pressed && styles.buttonPressed, inactive && styles.buttonInactive];
@@ -95,7 +106,7 @@ export function SecondaryButton({ title, onPress, disabled, loading, danger = fa
 }
 export function FormError({ message }: { message: string }) {
   if (!message) return null;
-  return <View accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.formError}><MaterialCommunityIcons name="alert-circle-outline" size={24} color={colors.danger} /><Text style={styles.formErrorText}>{message}</Text></View>;
+  return <Enter offset={-6} accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.formError}><MaterialCommunityIcons name="alert-circle-outline" size={24} color={colors.danger} /><Text style={styles.formErrorText}>{message}</Text></Enter>;
 }
 export function LoadingState({ label = 'Cargando tu información…' }: { label?: string }) {
   return <View accessibilityRole="progressbar" accessibilityLabel={label} style={styles.loading}><View style={styles.loadingSpinner}><ActivityIndicator color={colors.primary} /></View><Muted>{label}</Muted></View>;
@@ -112,13 +123,14 @@ export function SectionTitle({ children, right }: { children: React.ReactNode; r
 export function Muted({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) { return <Text style={[styles.muted, style]}>{children}</Text>; }
 export function Disclosure({ title, children, initialOpen = false }: { title: string; children: React.ReactNode; initialOpen?: boolean }) {
   const [open, setOpen] = useState(initialOpen);
+  const rotation = useMotionValue(open ? 1 : 0).interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
   const { compact } = useLayout();
   return <View style={[styles.disclosure, open && styles.disclosureOpen]}>
     <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: open }} aria-expanded={open} onPress={() => setOpen(!open)} style={(state) => [styles.disclosureButton, open && styles.disclosureButtonOpen, (state as PressState).hovered && styles.disclosureHovered]}>
       <Text style={styles.disclosureText}>{title}</Text>
-      <View style={styles.disclosureChevron}><MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={22} color={colors.primary} /></View>
+      <Animated.View style={[styles.disclosureChevron, { transform: [{ rotate: rotation }] }]}><MaterialCommunityIcons name="chevron-down" size={22} color={colors.primary} /></Animated.View>
     </Pressable>
-    {open ? <View style={[styles.disclosureBody, compact && styles.disclosureBodyCompact]}>{children}</View> : null}
+    {open ? <Enter offset={-6} style={[styles.disclosureBody, compact && styles.disclosureBodyCompact]}>{children}</Enter> : null}
   </View>;
 }
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
@@ -141,20 +153,24 @@ export function Pill({ label, tone = 'primary', icon }: { label: string; tone?: 
     <Text style={[styles.pillText, { color: palette.color }]}>{label}</Text>
   </View>;
 }
-export function EmptyState({ icon, title, text, tone = 'primary', children }: { icon: IconName; title?: string; text?: string; tone?: Tone; children?: React.ReactNode }) {
-  return <View style={styles.empty}>
-    <IconBadge icon={icon} tone={tone} size={56} />
+type EmptyStateProps = {
+  title?: string; text?: string; tone?: Tone; children?: React.ReactNode;
+} & ({ icon: IconName; illustration?: never } | { icon?: never; illustration: IllustrationName });
+export function EmptyState({ icon, illustration, title, text, tone = 'primary', children }: EmptyStateProps) {
+  return <View style={[styles.empty, illustration && styles.illustrated]}>
+    {illustration ? <Enter><HealthIllustration name={illustration} width={124} /></Enter> : <IconBadge icon={icon} tone={tone} size={56} />}
     <View style={styles.emptyCopy}>
-      {title ? <Text style={styles.emptyTitle}>{title}</Text> : null}
-      {text ? <Text style={styles.emptyText}>{text}</Text> : null}
+      {title ? <Text style={[styles.emptyTitle, illustration && styles.centered]}>{title}</Text> : null}
+      {text ? <Text style={[styles.emptyText, illustration && styles.centered]}>{text}</Text> : null}
     </View>
     {children ? <View style={{ width: '100%' }}>{children}</View> : null}
   </View>;
 }
 export function ProgressBar({ value, tone = 'primary', label }: { value: number; tone?: Tone; label: string }) {
   const ratio = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
+  const progress = useMotionValue(ratio, 0, 420);
   return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }} style={styles.progressTrack}>
-    <View style={[styles.progressFill, { width: `${ratio * 100}%`, backgroundColor: tones[tone].color }]} />
+    <Animated.View style={[styles.progressFill, { transform: [{ scaleX: progress }], backgroundColor: tones[tone].color }]} />
   </View>;
 }
 export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
@@ -242,34 +258,33 @@ export const styles = StyleSheet.create({
   titleWide: { fontSize: 36, lineHeight: 46, letterSpacing: -0.9 },
   titleCompact: { fontSize: 28, lineHeight: 37 },
   subtitle: { marginTop: 10, maxWidth: 680, color: colors.muted, lineHeight: 27, fontFamily: fonts.regular, fontSize: 17 },
-  field: { marginBottom: 22 },
-  label: { fontSize: 17, lineHeight: 25, fontFamily: fonts.semibold, color: colors.text, marginBottom: 8 },
+  field: { marginBottom: 20 },
+  label: { fontSize: 16, lineHeight: 24, fontFamily: fonts.semibold, color: colors.text, marginBottom: 8 },
   fieldHint: { fontSize: 16, lineHeight: 24, color: colors.muted, fontFamily: fonts.regular, marginBottom: 10 },
-  inputFrame: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceRaised, borderWidth: 2, borderColor: colors.inputBorder, borderRadius: 16 },
+  inputFrame: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 13 },
   inputFrameMultiline: { alignItems: 'flex-start' },
   inputReadOnly: { backgroundColor: colors.surface },
   inputFocused: { borderColor: colors.primary, ...shadow(shadows.focus) },
   inputError: { borderColor: colors.danger },
   inputIcon: { marginLeft: 16 },
   inputIconMultiline: { marginTop: 16 },
-  input: { flex: 1, minHeight: 56, minWidth: 0, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.regular, fontSize: 18, lineHeight: 26, color: colors.text, borderRadius: 14 },
+  input: { flex: 1, minHeight: 54, minWidth: 0, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.text, borderRadius: 12 },
   inputWithIcon: { paddingLeft: 12 },
   multilineInput: { minHeight: 120, textAlignVertical: 'top' },
-  passwordToggle: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingVertical: 8, paddingRight: 8 },
-  linkText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.primary, flexShrink: 1 },
+  passwordToggle: { width: 48, minHeight: 48, marginRight: 4, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 10 },
   error: { flex: 1, color: colors.danger, fontFamily: fonts.medium, fontSize: 16, lineHeight: 24 },
-  button: { backgroundColor: colors.primary, ...gradient(gradients.primary), minHeight: 58, borderRadius: 16, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 16, marginVertical: 8 },
+  button: { backgroundColor: colors.primary, ...gradient(gradients.primary), minHeight: 56, borderRadius: 13, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 14, marginVertical: 8 },
   inlineIcon: { verticalAlign: 'middle' },
   buttonShadow: shadow(shadows.primary),
   buttonHovered: { transform: [{ translateY: -1 }] },
   dangerButton: { backgroundColor: colors.danger, ...gradient(gradients.danger) },
-  buttonText: { color: colors.background, fontFamily: fonts.bold, fontSize: 18, lineHeight: 26, textAlign: 'center', flexShrink: 1 },
-  secondaryButton: { borderWidth: 1, borderColor: colors.inputBorder, minHeight: 56, borderRadius: 16, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 14, marginVertical: 8, backgroundColor: colors.surface },
+  buttonText: { color: colors.background, fontFamily: fonts.bold, fontSize: 17, lineHeight: 25, textAlign: 'center', flexShrink: 1 },
+  secondaryButton: { borderWidth: 1, borderColor: colors.inputBorder, minHeight: 56, borderRadius: 13, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 14, marginVertical: 8, backgroundColor: 'transparent' },
   secondaryHovered: { borderColor: colors.primary, backgroundColor: colors.surfaceHover },
   secondaryDanger: { borderColor: colors.danger },
   secondaryDangerHovered: { backgroundColor: colors.dangerSoft },
-  secondaryText: { color: colors.primary, fontFamily: fonts.bold, fontSize: 17, lineHeight: 25, textAlign: 'center', flexShrink: 1 },
+  secondaryText: { color: colors.text, fontFamily: fonts.bold, fontSize: 17, lineHeight: 25, textAlign: 'center', flexShrink: 1 },
   buttonPressed: { opacity: .82, transform: [{ scale: .99 }] },
   buttonInactive: { opacity: .55 },
   formError: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, marginBottom: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.dangerSoft },
@@ -287,12 +302,14 @@ export const styles = StyleSheet.create({
   iconBadge: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(234, 243, 245, 0.07)' },
   pill: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%', gap: 6, minHeight: 30, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
   pillText: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, flexShrink: 1 },
-  empty: { alignItems: 'flex-start', gap: 14, padding: 22, marginBottom: 16, borderRadius: 22, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, backgroundColor: 'rgba(20, 42, 53, 0.6)' },
+  empty: { alignItems: 'flex-start', gap: 14, padding: 22, marginBottom: 16, borderRadius: 22, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, backgroundColor: colors.surface },
+  illustrated: { alignItems: 'center', borderStyle: 'solid', borderColor: colors.borderSoft },
+  centered: { textAlign: 'center' },
   emptyCopy: { gap: 6, maxWidth: 620 },
   emptyTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 19, lineHeight: 28 },
   emptyText: { color: colors.muted, fontFamily: fonts.regular, fontSize: 16, lineHeight: 25 },
   progressTrack: { height: 10, borderRadius: 999, backgroundColor: colors.backgroundDeep, overflow: 'hidden', borderWidth: 1, borderColor: colors.borderSoft },
-  progressFill: { height: '100%', borderRadius: 999 },
+  progressFill: { height: '100%', borderRadius: 999, transformOrigin: 'left center' },
   avatar: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, ...gradient(gradients.avatar) },
   avatarText: { color: colors.background, fontFamily: fonts.bold },
   stat: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderSoft, marginBottom: 16, ...shadow(shadows.card) },
@@ -313,7 +330,7 @@ export const styles = StyleSheet.create({
   countBadge: { minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger },
   countText: { color: colors.background, fontFamily: fonts.bold, fontSize: 14 },
   disclosure: { marginVertical: 10, borderRadius: 18, borderWidth: 1, borderColor: 'transparent' },
-  disclosureOpen: { borderColor: colors.borderSoft, backgroundColor: 'rgba(20, 42, 53, 0.55)' },
+  disclosureOpen: { borderColor: colors.borderSoft, backgroundColor: colors.surface },
   disclosureButton: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 16, paddingRight: 12, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 16, backgroundColor: colors.surface },
   disclosureButtonOpen: { borderColor: colors.primaryDark, backgroundColor: colors.surfaceRaised },
   disclosureHovered: { borderColor: colors.primary },

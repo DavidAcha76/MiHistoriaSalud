@@ -13,14 +13,16 @@ export function WebAccessibility() {
       [data-clinia-field]:focus-visible { outline: none !important; }
       input, textarea { scroll-margin-block: 100px; }
       input::placeholder, textarea::placeholder { opacity: 1; }
-      [role="button"], [role="tab"], [role="checkbox"] { transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease, opacity .16s ease; }
+      [data-clinia-frame], [role="button"], [role="tab"], [role="checkbox"] { transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease, opacity .16s ease; }
+      [data-clinia-frame]:hover:not(:focus-within) { border-color: ${colors.accent}; }
+      input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px ${colors.surfaceRaised} inset; -webkit-text-fill-color: ${colors.text}; }
       * { scrollbar-width: thin; scrollbar-color: ${colors.border} transparent; }
       ::-webkit-scrollbar { width: 10px; height: 10px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: ${colors.borderSoft}; border-radius: 10px; border: 2px solid ${colors.background}; }
       ::-webkit-scrollbar-thumb:hover { background: ${colors.border}; }
       @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
       }
     `;
     document.head.appendChild(style);

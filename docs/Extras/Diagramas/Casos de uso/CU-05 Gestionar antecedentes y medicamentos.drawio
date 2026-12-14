@@ -1,0 +1,24 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="CU-05 Gestionar antecedentes y medicamentos" id="CU05Gestionaranteced">
+    <mxGraphModel dx="880" dy="482" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="583" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="sys" value="Sistema de historia clínica personal" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#777777;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontFamily=Arial;fontSize=18;" vertex="1" parent="1"><mxGeometry x="175" y="14" width="685" height="454" as="geometry"/></mxCell>
+        <mxCell id="main" value="CU-05: Gestionar&lt;br&gt;antecedentes y&lt;br&gt;medicamentos" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=17;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="247" y="203" width="195" height="110" as="geometry"/></mxCell>
+        <mxCell id="act0" value="Usuario titular" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="70" y="128" width="30" height="74" as="geometry"/></mxCell>
+        <mxCell id="act1" value="Representante&lt;br&gt;autorizado" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="70" y="278" width="30" height="74" as="geometry"/></mxCell>
+        <mxCell id="r0" value="Gestionar antecedente" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="548" y="82" width="233" height="52" as="geometry"/></mxCell>
+        <mxCell id="r1" value="Gestionar alergia" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="574" y="182" width="182" height="52" as="geometry"/></mxCell>
+        <mxCell id="r2" value="Gestionar medicamento" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="543" y="282" width="243" height="52" as="geometry"/></mxCell>
+        <mxCell id="r3" value="Validar datos del registro" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#000000;fontFamily=Arial;fontSize=16;" vertex="1" parent="1"><mxGeometry x="539" y="382" width="253" height="52" as="geometry"/></mxCell>
+        <mxCell id="ea0" value="" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=none;" edge="1" parent="1" source="act0" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="ea1" value="" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=none;" edge="1" parent="1" source="act1" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="er0" value="" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="r0" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="er1" value="" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="r1" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="er2" value="" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=0;endSize=14;" edge="1" parent="1" source="r2" target="main"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="er3" value="«include»" style="html=1;rounded=0;fontFamily=Arial;fontSize=14;strokeColor=#000000;labelBackgroundColor=#FFFFFF;endArrow=open;endSize=12;dashed=1;" edge="1" parent="1" source="main" target="r3"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

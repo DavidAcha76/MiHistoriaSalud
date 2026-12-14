@@ -33,7 +33,7 @@ const status = (profileId) => ({
     fs.createReadStream(target).pipe(res);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({ headless: true, channel: 'msedge' }).catch((error) => { server.close(); throw error; });
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'msedge' }).catch((error) => { server.close(); throw error; });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await context.addInitScript(({ user }) => {

@@ -7,7 +7,6 @@ npm.cmd ci
 if ($LASTEXITCODE -ne 0) { throw 'No se pudieron instalar las dependencias del backend.' }
 
 Set-Location "$PSScriptRoot\frontend"
-if (!(Test-Path ".env")) { Set-Content -Path '.env' -Value 'EXPO_PUBLIC_API_URL=' -Encoding utf8 }
 npm.cmd ci
 if ($LASTEXITCODE -ne 0) { throw 'No se pudieron instalar las dependencias del frontend.' }
 

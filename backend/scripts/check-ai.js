@@ -46,7 +46,6 @@ export async function checkAiConfiguration(config, request = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.includes('--production')) process.env.DOTENV_CONFIG_PATH = '.env.production';
   const { env } = await import('../src/config/env.js');
   const report = await checkAiConfiguration(env.ai);
   console.log(JSON.stringify(report, null, 2));

@@ -1,13 +1,11 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
-const { load } = require('@expo/env');
 const { getLanAddress } = require('./local-network.cjs');
 
 const root = path.resolve(__dirname, '..');
 const [mode, ...args] = process.argv.slice(2);
 if (!['local', 'published', 'build'].includes(mode)) throw new Error('Modo inválido: local, published o build.');
-// Load .env only for local use. Published builds cannot inherit a PC's LAN URL.
-if (mode === 'local') { process.env.NODE_ENV = 'development'; load(root); }
+// Published builds cannot inherit a PC's LAN URL.
 const env = { ...process.env, EXPO_NO_DOTENV: '1' };
 if (mode === 'local') {
   env.APP_VARIANT = 'local';
